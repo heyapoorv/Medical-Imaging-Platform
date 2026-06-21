@@ -1,0 +1,50 @@
+# ============================================================
+# Brain Tumor MRI Classification – EfficientNet-B3 Configuration
+# ============================================================
+# EfficientNet-B3 native resolution is 300×300.
+# Using 300 here gives best performance with pretrained weights.
+
+# ── Data ────────────────────────────────────────────────────
+data:
+  dataset_root: "../../datasets/brain_mri/train"
+  test_dir:     "../../datasets/brain_mri/test"
+  val_split:    0.15
+  image_size:   300        # EfficientNet-B3 native resolution
+  batch_size:   24         # Slightly smaller due to 300×300 memory footprint
+  num_workers: 0   # Use 0 on Windows; set higher on Linux/macOS
+  pin_memory:   true
+
+# ── Model ───────────────────────────────────────────────────
+model:
+  name:        "efficientnet_b3"
+  num_classes: 4
+  pretrained:  true
+
+# ── Training ────────────────────────────────────────────────
+training:
+  epochs:        50
+  learning_rate: 5.0e-5    # EfficientNet benefits from slightly lower LR
+  weight_decay:  1.0e-4
+  scheduler:
+    factor:    0.5
+    patience:  5
+    min_lr:    1.0e-8
+  early_stopping:
+    patience:  10
+    min_delta: 1.0e-4
+  seed:   42
+  device: "auto"
+
+# ── Output ──────────────────────────────────────────────────
+output:
+  base_dir:                  "outputs"
+  model_filename:            "best_efficientnet_b3.pth"
+  metrics_filename:          "metrics.json"
+  curves_filename:           "training_curves.png"
+  confusion_matrix_filename: "confusion_matrix.png"
+
+# ── Logging ─────────────────────────────────────────────────
+logging:
+  level:        "INFO"
+  log_to_file:  true
+  log_filename: "training.log"

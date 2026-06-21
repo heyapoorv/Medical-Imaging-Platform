@@ -1,0 +1,33 @@
+# Datasets
+datasets/
+
+# Outputs & Generated Artifacts
+**/outputs/
+models/brain_tumor/outputs/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python Cache
+**/__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.egg-info/
+
+# Jupyter Notebook Cache
+.ipynb_checkpoints/
+
+# Local databases and tracking
+mlflow/
+qdrant/
+experiments/
+
+# IDE / OS specific files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

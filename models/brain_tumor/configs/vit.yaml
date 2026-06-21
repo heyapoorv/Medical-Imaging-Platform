@@ -1,0 +1,50 @@
+# ============================================================
+# Brain Tumor MRI Classification – Vision Transformer ViT-B/16
+# ============================================================
+# ViT-B/16 requires exactly 224×224 (16×16 patches → 196 tokens).
+# Smaller batch size due to transformer memory requirements.
+
+# ── Data ────────────────────────────────────────────────────
+data:
+  dataset_root: "../../datasets/brain_mri/train"
+  test_dir:     "../../datasets/brain_mri/test"
+  val_split:    0.15
+  image_size:   224        # Required for ViT-B/16 patch grid
+  batch_size:   16         # Transformers are memory-intensive
+  num_workers: 0   # Use 0 on Windows; set higher on Linux/macOS
+  pin_memory:   true
+
+# ── Model ───────────────────────────────────────────────────
+model:
+  name:        "vit_b16"
+  num_classes: 4
+  pretrained:  true        # ImageNet-1K fine-tuned weights
+
+# ── Training ────────────────────────────────────────────────
+training:
+  epochs:        40        # ViT often converges faster when pretrained
+  learning_rate: 3.0e-5    # ViT fine-tuning needs a lower LR
+  weight_decay:  1.0e-4
+  scheduler:
+    factor:    0.5
+    patience:  4
+    min_lr:    1.0e-8
+  early_stopping:
+    patience:  8
+    min_delta: 1.0e-4
+  seed:   42
+  device: "auto"
+
+# ── Output ──────────────────────────────────────────────────
+output:
+  base_dir:                  "outputs"
+  model_filename:            "best_vit_b16.pth"
+  metrics_filename:          "metrics.json"
+  curves_filename:           "training_curves.png"
+  confusion_matrix_filename: "confusion_matrix.png"
+
+# ── Logging ─────────────────────────────────────────────────
+logging:
+  level:        "INFO"
+  log_to_file:  true
+  log_filename: "training.log"

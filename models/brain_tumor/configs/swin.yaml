@@ -1,0 +1,50 @@
+# ============================================================
+# Brain Tumor MRI Classification – Swin Transformer Tiny
+# ============================================================
+# Swin-T uses 224×224 with 7×7 window attention.
+# Good balance of efficiency and accuracy (~28M params).
+
+# ── Data ────────────────────────────────────────────────────
+data:
+  dataset_root: "../../datasets/brain_mri/train"
+  test_dir: "../../datasets/brain_mri/test"
+  val_split:    0.15
+  image_size:   224        # Swin-T expects 224×224
+  batch_size:   24         # Slightly lower than CNN models
+  num_workers: 0   # Use 0 on Windows; set higher on Linux/macOS
+  pin_memory:   true
+
+# ── Model ───────────────────────────────────────────────────
+model:
+  name:        "swin_t"
+  num_classes: 4
+  pretrained:  true
+
+# ── Training ────────────────────────────────────────────────
+training:
+  epochs:        50
+  learning_rate: 5.0e-5    # Swin fine-tuning benefits from low LR
+  weight_decay:  5.0e-5
+  scheduler:
+    factor:    0.5
+    patience:  5
+    min_lr:    1.0e-8
+  early_stopping:
+    patience:  10
+    min_delta: 1.0e-4
+  seed:   42
+  device: "auto"
+
+# ── Output ──────────────────────────────────────────────────
+output:
+  base_dir:                  "outputs"
+  model_filename:            "best_swin_t.pth"
+  metrics_filename:          "metrics.json"
+  curves_filename:           "training_curves.png"
+  confusion_matrix_filename: "confusion_matrix.png"
+
+# ── Logging ─────────────────────────────────────────────────
+logging:
+  level:        "INFO"
+  log_to_file:  true
+  log_filename: "training.log"

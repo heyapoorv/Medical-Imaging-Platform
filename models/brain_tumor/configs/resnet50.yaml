@@ -1,0 +1,65 @@
+# ============================================================
+# Brain Tumor MRI Classification – ResNet50 Configuration
+# ============================================================
+# All paths are relative to the project root
+# (d:\PROJECTS\Medical Imaging Platform\models\brain_tumor\)
+# or absolute. Use forward slashes or double backslashes.
+
+# ── Data ────────────────────────────────────────────────────
+data:
+  # Root directory containing class sub-folders
+  # Expected layout:
+  #   dataset_root/
+  #     glioma/
+  #     meningioma/
+  #     pituitary/
+  #     no_tumor/
+  dataset_root: "../../datasets/brain_mri/train"
+
+  # Separate held-out test set (same folder structure)
+  test_dir: "../../datasets/brain_mri/test"
+
+  # Fraction used for validation (split from training data)
+  val_split: 0.15
+
+  image_size: 224          # Input resolution (height = width)
+  batch_size: 32
+  num_workers: 0   # Use 0 on Windows; set higher on Linux/macOS           # Parallel data-loading workers
+  pin_memory: true         # Speeds up GPU transfers
+
+# ── Model ───────────────────────────────────────────────────
+model:
+  name: "resnet50"         # Switch to densenet121 / efficientnet_b3 / vit / swin later
+  num_classes: 4
+  pretrained: true         # Use ImageNet weights
+
+# ── Training ────────────────────────────────────────────────
+training:
+  epochs: 5
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  # ReduceLROnPlateau scheduler
+  scheduler:
+    factor: 0.5
+    patience: 5
+    min_lr: 1.0e-7
+  # Early stopping
+  early_stopping:
+    patience: 10
+    min_delta: 1.0e-4
+  seed: 42
+  device: "auto"           # "auto" | "cuda" | "cpu"
+
+# ── Output ──────────────────────────────────────────────────
+output:
+  base_dir: "outputs"
+  model_filename: "best_resnet50.pth"
+  metrics_filename: "metrics.json"
+  curves_filename: "training_curves.png"
+  confusion_matrix_filename: "confusion_matrix.png"
+
+# ── Logging ─────────────────────────────────────────────────
+logging:
+  level: "INFO"            # DEBUG | INFO | WARNING | ERROR
+  log_to_file: true
+  log_filename: "training.log"
